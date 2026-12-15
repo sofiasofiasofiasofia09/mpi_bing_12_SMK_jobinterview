@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MPI Ruang Murid - Job Interview (Dialog in a Pair)</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABEL DESAIN & RESET DASAR (100% OFFLINE / SYSTEM FONTS)
+       ========================================================================== */
+    :root {
+      --bg-outer: #0f172a;
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      
+      --primary: #1e3a8a;       /* Biru Akademik Profesional */
+      --primary-light: #dbeafe;
+      --primary-hover: #1d4ed8;
+      
+      --accent: #0d9488;        /* Teal Edukatif */
+      --accent-light: #ccfbf1;
+      
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-inverse: #ffffff;
+      
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --success-border: #86efac;
+      
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --warning-border: #fde68a;
+      
+      --error: #b91c1c;
+      --error-bg: #fee2e2;
+      --error-border: #fca5a5;
+      
+      --border: #cbd5e1;
+      --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+      
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-outer);
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       2. KANVAS TETAP 16:9 (1280 x 720 PX) DENGAN AUTO-SCALING
+       ========================================================================== */
+    #viewport-wrapper {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #app-stage {
+      width: 1280px;
+      height: 720px;
+      background-color: var(--bg-canvas);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+      transform-origin: center center;
+      border-radius: 12px;
+    }
+
+    /* ==========================================================================
+       3. HEADER & FOOTER KONSISTEN
+       ========================================================================== */
+    #app-header {
+      height: 68px;
+      background-color: var(--bg-surface);
+      border-bottom: 2px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .badge-mapel {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
+    #header-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-subtle);
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 140px;
+      height: 10px;
+      background-color: #cbd5e1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.4s ease;
+    }
+
+    #progress-percent {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    #app-main {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #app-footer {
+      height: 64px;
+      background-color: var(--bg-surface);
+      border-top: 2px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .footer-guide {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 500;
+      background: var(--bg-subtle);
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      max-width: 720px;
+    }
+
+    .footer-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       4. KOMPONEN TOMBOL & UTILITAS SENTUH
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 11px 22px;
+      border-radius: var(--radius-sm);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.2s ease, border-color 0.2s ease;
+      min-height: 44px; /* Ramah layar sentuh */
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--text-inverse);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: var(--text-inverse);
+    }
+
+    .btn-outline {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .btn-outline:active:not(:disabled) {
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-sm {
+      padding: 7px 14px;
+      font-size: 13px;
+      min-height: 36px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       5. SLIDE 1: SAMPUL (COVER)
+       ========================================================================== */
+    .slide-cover {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+      color: var(--text-inverse);
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      padding: 56px 64px;
+      gap: 40px;
+      align-items: center;
+      position: relative;
+    }
+
+    .cover-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 22px;
+    }
+
+    .cover-title {
+      font-size: 50px;
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 14px;
+      letter-spacing: -0.5px;
+    }
+
+    .cover-subtitle {
+      font-size: 24px;
+      font-weight: 600;
+      color: #99f6e4;
+      margin-bottom: 28px;
+    }
+
+    .cover-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 20px;
+      border-radius: var(--radius-md);
+      margin-bottom: 32px;
+    }
+
+    .meta-item span {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .meta-item strong {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .btn-start-hero {
+      background-color: #f59e0b;
+      color: #0f172a;
+      font-size: 19px;
+      font-weight: 800;
+      padding: 16px 36px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.35);
+    }
+
+    /* Ilustrasi CSS/SVG murni pada Sampul */
+    .cover-visual-card {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-main);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mock-chat-bubble {
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .mock-hrd {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-bottom-left-radius: 4px;
+      font-weight: 600;
+    }
+
+    .mock-applicant {
+      background: var(--accent-light);
+      color: #115e59;
+      border-bottom-right-radius: 4px;
+      align-self: flex-end;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       6. SLIDE 2: MENU PEMBELAJARAN (4 KARTU INTERAKTIF)
+       ========================================================================== */
+    .slide-menu {
+      padding: 36px 48px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .menu-intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .menu-intro h2 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .menu-intro p {
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin: auto 0;
+    }
+
+    .menu-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s, transform 0.12s;
+      text-align: left;
+    }
+
+    .menu-card:active {
+      transform: scale(0.985);
+      border-color: var(--primary);
+    }
+
+    .menu-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .menu-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .status-todo {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-progress {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--warning-border);
+    }
+
+    .status-done {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .menu-card h3 {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .menu-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       7. SLIDE 3: TUJUAN PEMBELAJARAN & PETA ALUR
+       ========================================================================== */
+    .slide-tujuan {
+      padding: 32px 48px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .tujuan-hero-box {
+      background: linear-gradient(to right, var(--primary), #1e40af);
+      color: white;
+      padding: 24px 30px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .tujuan-hero-box h2 {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+
+    .tujuan-hero-box p {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .roadmap-container {
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .roadmap-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .roadmap-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin: auto 0;
+    }
+
+    .roadmap-step {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .roadmap-step h4 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .roadmap-step p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       8. SLIDE 4: MATERI LENGKAP (4 SUBMATERI BERTAHAP + INTERAKSI AKTIF)
+       ========================================================================== */
+    .slide-materi {
+      padding: 20px 36px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .submateri-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .tab-btn {
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    .tab-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .tab-btn.completed {
+      border-color: var(--success);
+    }
+
+    .tab-check {
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .materi-workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      overflow: hidden;
+    }
+
+    .panel-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .panel-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .panel-card h3 {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .concept-text {
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    /* Diagram HTML/CSS Visual Konsep */
+    .visual-diagram {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .diag-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: white;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border-left: 4px solid var(--primary);
+      font-size: 13.5px;
+    }
+
+    .diag-row.applicant-line {
+      border-left-color: var(--accent);
+    }
+
+    .role-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--primary-light);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .role-pill.app {
+      background: var(--accent-light);
+      color: #0f766e;
+    }
+
+    /* Kotak Umpan Balik Pedagogis */
+    .feedback-box {
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      line-height: 1.5;
+      margin-top: 12px;
+      border: 1.5px solid transparent;
+    }
+
+    .feedback-box.success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #14532d;
+    }
+
+    .feedback-box.error {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: #7f1d1d;
+    }
+
+    .feedback-box.info {
+      background: var(--primary-light);
+      border-color: #93c5fd;
+      color: #1e3a8a;
+    }
+
+    /* Interaksi 1: Klik Bagian Dialog */
+    .clickable-phrase {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .clickable-phrase.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      font-weight: 600;
+    }
+
+    /* Interaksi 2: Mengurutkan Dialog (Tombol Naik/Turun ramah sentuh) */
+    .sort-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sort-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 13.5px;
+    }
+
+    .sort-controls {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-move {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: white;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-move:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Interaksi 3: Klasifikasi Formal vs Informal/Kurang Tepat */
+    .classify-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .classify-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .choice-pill {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: white;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .choice-pill.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* Interaksi 4: Menjodohkan Pasangan Pertanyaan & Respons */
+    .match-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-pair-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+      background: var(--bg-subtle);
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .match-select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: 1.5px solid var(--primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      background: white;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       9. SLIDE 5: LATIHAN SOAL (STUDI KASUS ANALITIS)
+       ========================================================================== */
+    .slide-latihan {
+      padding: 24px 44px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .quiz-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .quiz-pills {
+      display: flex;
+      gap: 10px;
+    }
+
+    .q-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: white;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .q-pill.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: white;
+    }
+
+    .q-pill.answered-ok {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .q-pill.answered-err {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .quiz-body {
+      flex: 1;
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      overflow-y: auto;
+    }
+
+    .case-scenario {
+      background: var(--bg-subtle);
+      border-left: 5px solid var(--primary);
+      padding: 18px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: white;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.45;
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+
+    /* ==========================================================================
+       10. SLIDE 6: REFLEKSI PEMBELAJARAN & REKOMENDASI OTOMATIS
+       ========================================================================== */
+    .slide-refleksi {
+      padding: 24px 44px;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+    }
+
+    .refleksi-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .self-assess-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-subtle);
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .self-assess-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .assess-toggle-group {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .assess-btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: white;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .assess-btn.paham.active {
+      background: var(--success);
+      color: white;
+      border-color: var(--success);
+    }
+
+    .assess-btn.ulang.active {
+      background: var(--warning);
+      color: white;
+      border-color: var(--warning);
+    }
+
+    .reflection-textarea {
+      width: 100%;
+      height: 92px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      padding: 12px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      resize: none;
+    }
+
+    .rekomendasi-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .rekom-item {
+      background: var(--warning-bg);
+      border: 1.5px solid var(--warning-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport-wrapper">
+    <div id="app-stage" role="application" aria-label="Materi Pembelajaran Interaktif Bahasa Inggris Kelas XII - Job Interview">
+      
+      <!-- HEADER KONSISTEN (Tampil pada Slide 2 - 6) -->
+      <header id="app-header" class="hidden">
+        <div class="header-left">
+          <span class="badge-mapel">Bahasa Inggris • Fase F / Kelas XII</span>
+          <h1 id="header-title">Menu Pembelajaran</h1>
+        </div>
+        <div class="header-right">
+          <div class="progress-box" aria-label="Progres Belajar">
+            <span class="progress-label">Progres</span>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <span id="progress-percent">0%</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-home" aria-label="Kembali ke Menu Utama">
+            Menu Utama
+          </button>
+        </div>
+      </header>
+
+      <!-- AREA KONTEN SLIDE DINAMIS -->
+      <main id="app-main"></main>
+
+      <!-- FOOTER KONSISTEN (Tampil pada Slide 2 - 6) -->
+      <footer id="app-footer" class="hidden">
+        <div class="footer-guide">
+          <strong>Panduan:</strong>
+          <span id="footer-guide-text">Pilih kartu menu untuk memulai eksplorasi materi secara bertahap.</span>
+        </div>
+        <div class="footer-nav">
+          <button type="button" class="btn btn-outline" id="btn-prev">Kembali</button>
+          <button type="button" class="btn btn-primary" id="btn-next">Lanjut</button>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. AUTO-SCALING PROPORSIONAL 16:9 (1280 x 720 PX)
+       ========================================================================== */
+    function scaleStage() {
+      const stage = document.getElementById("app-stage");
+      const baseWidth = 1280;
+      const baseHeight = 720;
+      const winW = window.innerWidth;
+      const winH = window.innerHeight;
+      const scale = Math.min(winW / baseWidth, winH / baseHeight);
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    window.addEventListener("resize", scaleStage);
+    window.addEventListener("load", scaleStage);
+
+    /* ==========================================================================
+       2. STATE MANAJEMEN PEMBELAJARAN (PEDAGOGI BERTAHAP & UMPAN BALIK)
+       ========================================================================== */
+    const state = {
+      currentSlide: "cover", // cover | menu | tujuan | materi | latihan | refleksi
+      activeSubmateri: 0,    // 0..3
+      activeQuiz: 0,         // 0..2
+      visited: {
+        tujuan: false,
+        materi: [false, false, false, false],
+        latihan: [false, false, false],
+        refleksi: false
+      },
+      // State Interaksi Submateri 1 (Klik & Eksplorasi Struktur Dialog)
+      sub1Selected: null,
+      // State Interaksi Submateri 2 (Urutan Langkah Dialog)
+      sub2Order: [
+        { id: "c", text: "Applicant: Good morning, Ms. Sarah. Thank you for inviting me to this interview." },
+        { id: "a", text: "Interviewer: Good morning! Please have a seat. Did you have any trouble finding our office?" },
+        { id: "d", text: "Applicant: Not at all, the directions were very clear. I am excited to be here." },
+        { id: "b", text: "Interviewer: Glad to hear that. Let's begin—could you tell me a little about yourself?" }
+      ],
+      sub2Feedback: null,
+      // State Interaksi Submateri 3 (Klasifikasi Ungkapan Profesional vs Kurang Tepat)
+      sub3Answers: { q1: null, q2: null, q3: null },
+      sub3Checked: false,
+      // State Interaksi Submateri 4 (Menjodohkan Pertanyaan HRD & Respons Pelamar)
+      sub4Matches: { m1: "", m2: "", m3: "" },
+      sub4Checked: false,
+      // State Latihan Soal Studi Kasus (3 Soal Analitis)
+      quizAnswers: [null, null, null],
+      quizSubmitted: [false, false, false],
+      // State Refleksi Pembelajaran
+      selfAssessment: [null, null, null, null], // 'paham' | 'ulang'
+      reflectionNote: ""
+    };
+
+    /* ==========================================================================
+       3. DATA KONTEN MATERI & SOAL (BAHASA INGGRIS KELAS XII - JOB INTERVIEW)
+       ========================================================================== */
+    const submateriData = [
+      {
+        id: 0,
+        shortTitle: "1. Struktur Dialog",
+        title: "Struktur & Alur Dialog Job Interview Berpasangan",
+        tag: "Tahap 1 dari 4 • Konsep Dasar",
+        concept: "Dalam percakapan wawancara kerja berpasangan (Interviewer & Applicant), dialog mengalir secara terstruktur dalam empat tahap utama agar komunikasi profesional berjalan efektif dan sopan.",
+        diagram: [
+          { role: "1. Opening & Greeting", text: "Salam pembuka formal, ucapan terima kasih, dan basa-basi sopan (rapport building).", isApp: false },
+          { role: "2. Self-Introduction", text: "Pelamar memperkenalkan latar belakang pendidikan, keahlian, dan pengalaman relevan.", isApp: true },
+          { role: "3. Core Q&A (Competency)", text: "Pewawancara menggali kekuatan, kelemahan, dan motivasi melamar posisi tersebut.", isApp: false },
+          { role: "4. Closing & Follow-up", text: "Kesempatan pelamar bertanya balik, ucapan terima kasih, dan salam penutup.", isApp: true }
+        ],
+        guide: "Klik setiap bagian kutipan dialog di sebelah kanan untuk menganalisis fungsi dan strategi bahasanya."
+      },
+      {
+        id: 1,
+        shortTitle: "2. Pembuka & Perkenalan",
+        title: "Menyusun Tahap Opening & Self-Introduction",
+        tag: "Tahap 2 dari 4 • Urutan Percakapan",
+        concept: "Kesan pertama sangat menentukan keberhasilan wawancara. Pelamar menyapa pewawancara dengan gelar formal (Mr./Ms.), mengucapkan terima kasih atas kesempatan yang diberikan, lalu merespons pertanyaan pembuka dengan percaya diri.",
+        diagram: [
+          { role: "Tips Bahasa", text: "Gunakan frasa sopan: 'Thank you for having me' atau 'I appreciate the opportunity'.", isApp: true },
+          { role: "Fokus Jawaban", text: "Saat diminta 'Tell me about yourself', hubungkan keterampilan Anda dengan posisi yang dilamar.", isApp: true }
+        ],
+        guide: "Gunakan tombol ▲ dan ▼ untuk menyusun urutan dialog pembuka wawancara yang logis, lalu klik Periksa Urutan."
+      },
+      {
+        id: 2,
+        shortTitle: "3. Etika & Ragam Bahasa",
+        title: "Memilih Ungkapan Formal & Profesional",
+        tag: "Tahap 3 dari 4 • Register Bahasa",
+        concept: "Wawancara kerja menuntut penggunaan Formal & Polite English. Hindari bahasa gaul (slang), jawaban yang terlalu singkat tanpa alasan, atau nada pesimis saat membahas kekurangan diri.",
+        diagram: [
+          { role: "Kurang Tepat", text: "'I dunno, maybe I'm just good at computers.' (Terlalu santai & tidak meyakinkan)", isApp: false },
+          { role: "Profesional", text: "'One of my key strengths is my proficiency in data analysis and teamwork.'", isApp: true }
+        ],
+        guide: "Klasifikasikan setiap kalimat berikut apakah termasuk ungkapan Profesional atau Kurang Tepat dalam wawancara."
+      },
+      {
+        id: 3,
+        shortTitle: "4. Tanya Jawab Inti",
+        title: "Menjodohkan Pertanyaan HRD & Respons Pelamar",
+        tag: "Tahap 4 dari 4 • Praktik Berpasangan",
+        concept: "Dalam praktik dialog berpasangan, pasangan siswa harus saling merespons secara koheren. Pewawancara mengajukan pertanyaan terbuka (open-ended questions), dan pelamar menjawab menggunakan pola Poin + Bukti/Alasan.",
+        diagram: [
+          { role: "Interviewer", text: "Menanyakan kekuatan (strengths), motivasi (why this company), dan rencana ke depan.", isApp: false },
+          { role: "Applicant", text: "Memberikan jawaban terstruktur yang menunjukkan nilai tambah bagi perusahaan.", isApp: true }
+        ],
+        guide: "Pilih pasangan respons pelamar yang paling tepat untuk setiap pertanyaan pewawancara, lalu klik Periksa Pasangan."
+      }
+    ];
+
+    const quizData = [
+      {
+        id: 0,
+        relatedSub: 1,
+        relatedName: "Submateri 2: Pembuka & Perkenalan",
+        scenario: "<strong>Situasi Studi Kasus 1:</strong><br>Kamu dan pasanganmu sedang mempraktikkan simulasi wawancara kerja untuk posisi <em>Junior Graphic Designer</em>. Pasanganmu berperan sebagai HRD dan membuka percakapan dengan berkata:<br><br><em>\"Good morning. Thank you for coming today. Before we look at your portfolio, could you tell me a little about yourself?\"</em>",
+        question: "Respons manakah yang paling tepat dan profesional untuk melanjutkan dialog tersebut?",
+        options: [
+          "\"Morning! Well, my name is Raka, I like hanging out with friends, and I really need money right now.\"",
+          "\"Good morning, Ms. Diana. Thank you for the opportunity. I am a fresh graduate majoring in Visual Design with strong skills in digital illustration and branding.\"",
+          "\"Good morning. You can read everything about me on my CV that I sent yesterday.\"",
+          "\"Hi there! I am Raka. Actually, I don't have any experience yet, so I hope you can teach me from zero.\""
+        ],
+        correctIdx: 1,
+        explanation: "Pilihan B menggunakan sapaan formal ('Good morning, Ms. Diana'), ucapan terima kasih, serta langsung merangkum latar belakang pendidikan dan keahlian yang relevan dengan posisi Junior Graphic Designer."
+      },
+      {
+        id: 1,
+        relatedSub: 2,
+        relatedName: "Submateri 3: Etika & Ragam Bahasa",
+        scenario: "<strong>Situasi Studi Kasus 2:</strong><br>Di tengah dialog wawancara, pewawancara menanyakan tentang kelemahan (weakness) pelamar:<br><br><em>\"What would you say is your biggest weakness, and how do you handle it?\"</em>",
+        question: "Manakah kalimat jawaban yang menunjukkan sikap reflektif dan solusi profesional?",
+        options: [
+          "\"I have no weaknesses at all. I always do everything perfectly on time.\"",
+          "\"I often wake up late and miss deadlines, which makes my team angry.\"",
+          "\"Sometimes I spend too much time perfecting small details, so I now use a strict time-blocking schedule to stay on deadline.\"",
+          "\"I get nervous easily when talking to people, so I avoid group projects.\""
+        ],
+        correctIdx: 2,
+        explanation: "Dalam wawancara kerja, menjawab kelemahan harus jujur namun tetap profesional disertai langkah perbaikan nyata (menggunakan jadwal time-blocking). Mengaku tidak punya kelemahan (A) terkesan arogan, sedangkan (B) dan (D) tanpa solusi."
+      },
+      {
+        id: 2,
+        relatedSub: 3,
+        relatedName: "Submateri 4: Tanya Jawab Inti & Penutup",
+        scenario: "<strong>Situasi Studi Kasus 3:</strong><br>Menjelang akhir percakapan wawancara berpasangan, pewawancara memberikan kesempatan terakhir:<br><br><em>\"We have covered all my questions. Do you have any questions for me before we wrap up?\"</em>",
+        question: "Respons penutup manakah yang paling menunjukkan antusiasme dan kesiapan kerja pelamar?",
+        options: [
+          "\"No, I don't have any questions. Can I go home now?\"",
+          "\"How many days of paid leave will I get in my first month?\"",
+          "\"Yes, thank you. Could you tell me more about the daily responsibilities of this role and the team I will be working with?\"",
+          "\"Nothing much, just call me if I pass the test.\""
+        ],
+        correctIdx: 2,
+        explanation: "Mengajukan pertanyaan seputar tanggung jawab harian dan tim kerja menunjukkan ketertarikan tulus terhadap pekerjaan. Menolak bertanya secara ketus (A/D) atau langsung menanyakan cuti di awal (B) kurang etis."
+      }
+    ];
+
+    /* ==========================================================================
+       4. FUNGSI KALKULASI PROGRES & NAVIGASI SLIDE
+       ========================================================================== */
+    function calculateProgress() {
+      let completed = 0;
+      const total = 9; // 1 tujuan + 4 submateri + 3 soal + 1 refleksi
+      if (state.visited.tujuan) completed++;
+      state.visited.materi.forEach(v => { if (v) completed++; });
+      state.visited.latihan.forEach(v => { if (v) completed++; });
+      if (state.visited.refleksi) completed++;
+      return Math.round((completed / total) * 100);
+    }
+
+    function updateChrome() {
+      const header = document.getElementById("app-header");
+      const footer = document.getElementById("app-footer");
+      const headerTitle = document.getElementById("header-title");
+      const guideText = document.getElementById("footer-guide-text");
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+
+      const pct = calculateProgress();
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+      document.getElementById("progress-percent").textContent = `${pct}%`;
+
+      if (state.currentSlide === "cover") {
+        header.classList.add("hidden");
+        footer.classList.add("hidden");
+        return;
+      }
+
+      header.classList.remove("hidden");
+      footer.classList.remove("hidden");
+      btnPrev.disabled = false;
+      btnNext.disabled = false;
+      btnNext.textContent = "Lanjut";
+
+      if (state.currentSlide === "menu") {
+        headerTitle.textContent = "Menu Pembelajaran Interaktif";
+        guideText.textContent = "Pilih salah satu dari 4 tahapan belajar di atas untuk mendalami materi Job Interview.";
+        btnPrev.textContent = "Ke Sampul";
+        btnNext.textContent = "Mulai Tujuan";
+      } else if (state.currentSlide === "tujuan") {
+        headerTitle.textContent = "Tujuan Pembelajaran & Peta Alur";
+        guideText.textContent = "Pahami target kompetensi mempraktikkan dialog wawancara kerja berpasangan sebelum masuk ke materi.";
+        btnPrev.textContent = "Menu Utama";
+        btnNext.textContent = "Ke Materi Lengkap";
+      } else if (state.currentSlide === "materi") {
+        const sub = submateriData[state.activeSubmateri];
+        headerTitle.textContent = `Materi Lengkap • ${sub.shortTitle}`;
+        guideText.textContent = sub.guide;
+        btnPrev.textContent = state.activeSubmateri === 0 ? "Ke Tujuan" : "Submateri Sebelumnya";
+        btnNext.textContent = state.activeSubmateri === 3 ? "Ke Latihan Soal" : "Submateri Berikutnya";
+      } else if (state.currentSlide === "latihan") {
+        headerTitle.textContent = `Latihan Soal Studi Kasus (${state.activeQuiz + 1} dari 3)`;
+        guideText.textContent = "Baca konteks dialog berpasangan dengan teliti, pilih jawaban terbaik, lalu klik Periksa Jawaban.";
+        btnPrev.textContent = state.activeQuiz === 0 ? "Ke Materi" : "Soal Sebelumnya";
+        btnNext.textContent = state.activeQuiz === 2 ? "Ke Refleksi" : "Soal Berikutnya";
+      } else if (state.currentSlide === "refleksi") {
+        headerTitle.textContent = "Refleksi Pembelajaran & Rencana Tindak Lanjut";
+        guideText.textContent = "Evaluasi penguasaanmu pada setiap submateri untuk mendapatkan rekomendasi peninjauan ulang.";
+        btnPrev.textContent = "Ke Latihan Soal";
+        btnNext.textContent = "Selesai & Ke Menu";
+      }
+    }
+
+    function navigateTo(slideName, subIdx = null) {
+      state.currentSlide = slideName;
+      if (slideName === "tujuan") state.visited.tujuan = true;
+      if (slideName === "materi" && subIdx !== null) state.activeSubmateri = subIdx;
+      if (slideName === "refleksi") state.visited.refleksi = true;
+      render();
+    }
+
+    document.getElementById("btn-home").addEventListener("click", () => navigateTo("menu"));
+
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      if (state.currentSlide === "menu") navigateTo("cover");
+      else if (state.currentSlide === "tujuan") navigateTo("menu");
+      else if (state.currentSlide === "materi") {
+        if (state.activeSubmateri > 0) {
+          state.activeSubmateri--;
+          render();
+        } else {
+          navigateTo("tujuan");
+        }
+      } else if (state.currentSlide === "latihan") {
+        if (state.activeQuiz > 0) {
+          state.activeQuiz--;
+          render();
+        } else {
+          navigateTo("materi", 3);
+        }
+      } else if (state.currentSlide === "refleksi") {
+        navigateTo("latihan", 2);
+      }
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      if (state.currentSlide === "menu") navigateTo("tujuan");
+      else if (state.currentSlide === "tujuan") navigateTo("materi", 0);
+      else if (state.currentSlide === "materi") {
+        if (state.activeSubmateri < 3) {
+          state.activeSubmateri++;
+          render();
+        } else {
+          navigateTo("latihan");
+        }
+      } else if (state.currentSlide === "latihan") {
+        if (state.activeQuiz < 2) {
+          state.activeQuiz++;
+          render();
+        } else {
+          navigateTo("refleksi");
+        }
+      } else if (state.currentSlide === "refleksi") {
+        navigateTo("menu");
+      }
+    });
+
+    /* ==========================================================================
+       5. RENDERER SETIAP SLIDE
+       ========================================================================== */
+    function render() {
+      updateChrome();
+      const main = document.getElementById("app-main");
+
+      if (state.currentSlide === "cover") renderCover(main);
+      else if (state.currentSlide === "menu") renderMenu(main);
+      else if (state.currentSlide === "tujuan") renderTujuan(main);
+      else if (state.currentSlide === "materi") renderMateri(main);
+      else if (state.currentSlide === "latihan") renderLatihan(main);
+      else if (state.currentSlide === "refleksi") renderRefleksi(main);
+    }
+
+    /* --- SLIDE 1: SAMPUL --- */
+    function renderCover(container) {
+      container.innerHTML = `
+        <section class="slide-cover">
+          <div>
+            <div class="cover-pill">
+              <span>RUANG MURID • MATERI PEMBELAJARAN INTERAKTIF</span>
+            </div>
+            <h1 class="cover-title">Job Interview</h1>
+            <p class="cover-subtitle">Topik: Dialog in a Pair about Job Interview</p>
+            
+            <div class="cover-meta-grid">
+              <div class="meta-item">
+                <span>Mata Pelajaran</span>
+                <strong>Bahasa Inggris</strong>
+              </div>
+              <div class="meta-item">
+                <span>Fase / Kelas</span>
+                <strong>Fase F / Kelas XII</strong>
+              </div>
+              <div class="meta-item">
+                <span>Pengembang MPI</span>
+                <strong>Sofiah Khaerani</strong>
+              </div>
+              <div class="meta-item">
+                <span>Fokus Keterampilan</span>
+                <strong>Speaking &amp; Pair Dialogue</strong>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-start-hero" id="btn-start-learning">
+              Mulai Pembelajaran &rarr;
+            </button>
+          </div>
+
+          <div class="cover-visual-card" aria-hidden="true">
+            <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #e2e8f0; padding-bottom:12px;">
+              <strong style="font-size:15px; color:#1e3a8a;">Pratinjau Dialog Berpasangan</strong>
+              <span style="font-size:12px; background:#dcfce7; color:#15803d; padding:4px 10px; border-radius:999px; font-weight:700;">Pair Practice</span>
+            </div>
+            <div class="mock-chat-bubble mock-hrd">
+              <strong>Interviewer (Student A):</strong><br>
+              "Good morning! Thank you for applying. Could you share your strongest skill for this role?"
+            </div>
+            <div class="mock-chat-bubble mock-applicant">
+              <strong>Applicant (Student B):</strong><br>
+              "Good morning, Ms. Anna. My strongest skill is effective communication and problem-solving in a team."
+            </div>
+            <div style="background:#f8fafc; padding:12px; border-radius:10px; font-size:13px; color:#475569; border:1px dashed #cbd5e1;">
+              <strong>Pendalaman Bertahap:</strong> Struktur Dialog &bull; Kalimat Pembuka &bull; Ragam Bahasa Formal &bull; Tanya Jawab Inti
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.getElementById("btn-start-learning").addEventListener("click", () => {
+        navigateTo("menu");
+      });
+    }
+
+    /* --- SLIDE 2: MENU PEMBELAJARAN --- */
+    function renderMenu(container) {
+      const materiDoneCount = state.visited.materi.filter(Boolean).length;
+      const quizDoneCount = state.visited.latihan.filter(Boolean).length;
+
+      const getStatusBadge = (done, total) => {
+        if (done === 0) return `<span class="status-badge status-todo">Belum Dipelajari</span>`;
+        if (done < total) return `<span class="status-badge status-progress">Berjalan (${done}/${total})</span>`;
+        return `<span class="status-badge status-done">Selesai (${done}/${total})</span>`;
+      };
+
+      container.innerHTML = `
+        <section class="slide-menu">
+          <div class="menu-intro">
+            <div>
+              <h2>Peta Eksplorasi Pembelajaran</h2>
+              <p>Ikuti alur pembelajaran secara berurutan untuk menguasai praktik dialog wawancara kerja berpasangan.</p>
+            </div>
+            <div style="text-align:right; font-size:13.5px; color:var(--text-muted);">
+              Pengembang: <strong>Sofiah Khaerani</strong>
+            </div>
+          </div>
+
+          <div class="menu-grid">
+            <button type="button" class="menu-card" data-target="tujuan">
+              <div class="menu-card-top">
+                <div class="menu-icon-box">01</div>
+                ${getStatusBadge(state.visited.tujuan ? 1 : 0, 1)}
+              </div>
+              <div>
+                <h3>Tujuan Pembelajaran</h3>
+                <p>Pahami capaian kompetensi Bahasa Inggris Fase F dan peta alur pendalaman dialog wawancara kerja.</p>
+              </div>
+            </button>
+
+            <button type="button" class="menu-card" data-target="materi">
+              <div class="menu-card-top">
+                <div class="menu-icon-box">02</div>
+                ${getStatusBadge(materiDoneCount, 4)}
+              </div>
+              <div>
+                <h3>Materi Lengkap (4 Tahap)</h3>
+                <p>Pendalaman konsep struktur dialog, ungkapan pembuka, etika bahasa formal, dan tanya jawab interaktif.</p>
+              </div>
+            </button>
+
+            <button type="button" class="menu-card" data-target="latihan">
+              <div class="menu-card-top">
+                <div class="menu-icon-box">03</div>
+                ${getStatusBadge(quizDoneCount, 3)}
+              </div>
+              <div>
+                <h3>Latihan Soal Studi Kasus</h3>
+                <p>Uji kemampuan menganalisis situasi percakapan wawancara kerja berpasangan dengan umpan balik langsung.</p>
+              </div>
+            </button>
+
+            <button type="button" class="menu-card" data-target="refleksi">
+              <div class="menu-card-top">
+                <div class="menu-icon-box">04</div>
+                ${getStatusBadge(state.visited.refleksi ? 1 : 0, 1)}
+              </div>
+              <div>
+                <h3>Refleksi Pembelajaran</h3>
+                <p>Evaluasi tingkat pemahamanmu per submateri dan dapatkan rekomendasi otomatis bagian yang perlu diulang.</p>
+              </div>
+            </button>
+          </div>
+        </section>
+      `;
+
+      container.querySelectorAll(".menu-card").forEach(card => {
+        card.addEventListener("click", () => {
+          navigateTo(card.getAttribute("data-target"));
+        });
+      });
+    }
+
+    /* --- SLIDE 3: TUJUAN PEMBELAJARAN --- */
+    function renderTujuan(container) {
+      container.innerHTML = `
+        <section class="slide-tujuan">
+          <div class="tujuan-hero-box">
+            <div style="width:64px; height:64px; border-radius:16px; background:rgba(255,255,255,0.16); display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:900; flex-shrink:0;">
+              TP
+            </div>
+            <div>
+              <h2>Tujuan Pembelajaran (Fase F / Kelas XII)</h2>
+              <p>Murid dapat mempraktekkan dialog dalam <em>Job Interview</em> dalam Bahasa Inggris secara berpasangan dengan struktur, kosakata formal, dan etika komunikasi yang tepat.</p>
+            </div>
+          </div>
+
+          <div class="roadmap-container">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="roadmap-title">Alur Pendalaman Konsep Bertahap</span>
+              <span style="font-size:13px; color:var(--text-muted); font-weight:600;">4 Submateri &rarr; 3 Studi Kasus &rarr; Refleksi Diri</span>
+            </div>
+
+            <div class="roadmap-steps">
+              <div class="roadmap-step">
+                <div class="step-num">1</div>
+                <h4>Struktur Dialog</h4>
+                <p>Mengenali pembagian peran pewawancara (Interviewer) dan pelamar (Applicant) dalam 4 fase percakapan.</p>
+              </div>
+              <div class="roadmap-step">
+                <div class="step-num">2</div>
+                <h4>Pembuka &amp; Perkenalan</h4>
+                <p>Menyusun salam pembuka formal dan merespons pertanyaan <em>"Tell me about yourself"</em> secara runtut.</p>
+              </div>
+              <div class="roadmap-step">
+                <div class="step-num">3</div>
+                <h4>Etika &amp; Ragam Bahasa</h4>
+                <p>Membedakan ungkapan profesional dengan ungkapan informal yang perlu dihindari saat wawancara.</p>
+              </div>
+              <div class="roadmap-step">
+                <div class="step-num">4</div>
+                <h4>Tanya Jawab Inti</h4>
+                <p>Memasangkan pertanyaan kompetensi dari HRD dengan respons pelamar yang argumentatif dan sopan.</p>
+              </div>
+            </div>
+
+            <div style="background:var(--accent-light); border:1px solid #99f6e4; padding:12px 18px; border-radius:10px; font-size:14px; color:#115e59;">
+              <strong>Tips Praktik Berpasangan:</strong> Saat berlatih dengan teman sebangku, lakukan pertukaran peran (role-switch) agar masing-masing murid menguasai ungkapan sebagai pewawancara maupun pelamar.
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- SLIDE 4: MATERI LENGKAP (4 SUBMATERI INTERAKTIF) --- */
+    function renderMateri(container) {
+      const idx = state.activeSubmateri;
+      const sub = submateriData[idx];
+
+      const tabsHtml = submateriData.map((item, i) => {
+        const isActive = i === idx ? "active" : "";
+        const isDone = state.visited.materi[i] ? "completed" : "";
+        const mark = state.visited.materi[i] ? "&#10003;" : `${i + 1}`;
+        return `
+          <button type="button" class="tab-btn ${isActive} ${isDone}" data-sub="${i}">
+            <span>${item.shortTitle}</span>
+            <span class="tab-check">${mark}</span>
+          </button>
+        `;
+      }).join("");
+
+      const diagramHtml = sub.diagram.map(row => `
+        <div class="diag-row ${row.isApp ? "applicant-line" : ""}">
+          <span class="role-pill ${row.isApp ? "app" : ""}">${row.role}</span>
+          <span>${row.text}</span>
+        </div>
+      `).join("");
+
+      container.innerHTML = `
+        <section class="slide-materi">
+          <div class="submateri-tabs" role="tablist">
+            ${tabsHtml}
+          </div>
+
+          <div class="materi-workspace">
+            <!-- Panel Kiri: Konsep & Diagram Visual -->
+            <article class="panel-card">
+              <div>
+                <span class="panel-tag">${sub.tag}</span>
+                <h3>${sub.title}</h3>
+                <p class="concept-text">${sub.concept}</p>
+                <div class="visual-diagram">
+                  <strong style="font-size:12.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Diagram Alur &amp; Contoh Ungkapan</strong>
+                  ${diagramHtml}
+                </div>
+              </div>
+              <div style="font-size:13px; color:var(--text-muted); border-top:1px solid var(--border); padding-top:10px; margin-top:12px;">
+                Selesaikan aktivitas interaktif di panel kanan untuk menandai submateri ini tuntas.
+              </div>
+            </article>
+
+            <!-- Panel Kanan: Aktivitas Interaktif Dua Arah -->
+            <article class="panel-card" id="interactive-panel"></article>
+          </div>
+        </section>
+      `;
+
+      container.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeSubmateri = Number(btn.getAttribute("data-sub"));
+          render();
+        });
+      });
+
+      const rightPanel = document.getElementById("interactive-panel");
+      if (idx === 0) renderSub1Interaction(rightPanel);
+      else if (idx === 1) renderSub2Interaction(rightPanel);
+      else if (idx === 2) renderSub3Interaction(rightPanel);
+      else if (idx === 3) renderSub4Interaction(rightPanel);
+    }
+
+    /* INTERAKSI SUBMATERI 1: KLIK EKSPLORASI BAGIAN DIALOG */
+    function renderSub1Interaction(panel) {
+      const phrases = [
+        {
+          id: "p1",
+          speaker: "Interviewer",
+          quote: "\"Good morning, Budi. Welcome to Nusantara Tech. Please have a seat.\"",
+          analysis: "<strong>Tahap 1 — Opening &amp; Rapport Building:</strong> Pewawancara menciptakan suasana ramah dan profesional. Sebagai pelamar, balas dengan senyum, ucapan terima kasih (<em>\"Thank you very much\"</em>), dan duduk tegak."
+        },
+        {
+          id: "p2",
+          speaker: "Applicant",
+          quote: "\"I graduated from Vocational High School majoring in Software Engineering, and I completed a 6-month internship as a Junior Web Developer.\"",
+          analysis: "<strong>Tahap 2 — Focused Self-Introduction:</strong> Pelamar tidak sekadar menyebutkan biodata pribadi, melainkan langsung menonjolkan pendidikan dan pengalaman magang yang relevan dengan posisi kerja."
+        },
+        {
+          id: "p3",
+          speaker: "Interviewer",
+          quote: "\"Why are you interested in joining our company rather than other firms?\"",
+          analysis: "<strong>Tahap 3 — Core Competency &amp; Motivation Question:</strong> Pewawancara menguji apakah pelamar telah melakukan riset tentang perusahaan. Jawaban harus menghubungkan visi perusahaan dengan kontribusi pelamar."
+        },
+        {
+          id: "p4",
+          speaker: "Applicant",
+          quote: "\"Thank you for the insightful discussion. When can I expect to hear back regarding the next stage?\"",
+          analysis: "<strong>Tahap 4 — Polite Closing &amp; Follow-up:</strong> Menutup percakapan dengan apresiasi dan menanyakan tindak lanjut proses seleksi secara sopan menunjukkan antusiasme tinggi."
+        }
+      ];
+
+      const selectedObj = phrases.find(p => p.id === state.sub1Selected);
+
+      panel.innerHTML = `
+        <div>
+          <span class="panel-tag">Interaksi 1 • Eksplorasi Kutipan Dialog</span>
+          <h3>Klik Kutipan untuk Analisis Fungsi</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">Sentuh atau klik setiap baris percakapan berikut untuk membedah peran dan strategi bahasanya:</p>
+          ${phrases.map(p => `
+            <button type="button" class="clickable-phrase ${state.sub1Selected === p.id ? "selected" : ""}" data-pid="${p.id}">
+              <span style="font-size:11.5px; font-weight:800; color:var(--primary); display:block; margin-bottom:2px;">${p.speaker}</span>
+              ${p.quote}
+            </button>
+          `).join("")}
+        </div>
+        <div>
+          ${selectedObj
+            ? `<div class="feedback-box info">${selectedObj.analysis}</div>`
+            : `<div class="feedback-box" style="background:var(--bg-subtle); color:var(--text-muted);">Belum ada kutipan dipilih. Silakan klik salah satu baris dialog di atas.</div>`
+          }
+        </div>
+      `;
+
+      panel.querySelectorAll(".clickable-phrase").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.sub1Selected = btn.getAttribute("data-pid");
+          state.visited.materi[0] = true;
+          render();
+        });
+      });
+    }
+
+    /* INTERAKSI SUBMATERI 2: MENGURUTKAN DIALOG (TOMBOL NAIK/TURUN RAMAH SENTUH) */
+    function renderSub2Interaction(panel) {
+      const itemsHtml = state.sub2Order.map((item, i) => `
+        <div class="sort-item">
+          <div style="display:flex; gap:8px; align-items:flex-start;">
+            <strong style="color:var(--primary);">${i + 1}.</strong>
+            <span>${item.text}</span>
+          </div>
+          <div class="sort-controls">
+            <button type="button" class="btn-move" data-dir="up" data-idx="${i}" ${i === 0 ? "disabled" : ""} aria-label="Geser ke atas">&#9650;</button>
+            <button type="button" class="btn-move" data-dir="down" data-idx="${i}" ${i === state.sub2Order.length - 1 ? "disabled" : ""} aria-label="Geser ke bawah">&#9660;</button>
+          </div>
+        </div>
+      `).join("");
+
+      panel.innerHTML = `
+        <div>
+          <span class="panel-tag">Interaksi 2 • Menyusun Alur Percakapan</span>
+          <h3>Urutkan Dialog Pembuka Wawancara</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">Gunakan tombol <strong>&#9650;</strong> dan <strong>&#9660;</strong> untuk menyusun percakapan dari salam pembuka hingga pertanyaan awal:</p>
+          <div class="sort-list">${itemsHtml}</div>
+        </div>
+        <div>
+          <div style="display:flex; gap:10px; margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-check-order">Periksa Urutan</button>
+          </div>
+          ${state.sub2Feedback ? `<div class="feedback-box ${state.sub2Feedback.type}">${state.sub2Feedback.msg}</div>` : ""}
+        </div>
+      `;
+
+      panel.querySelectorAll(".btn-move").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-idx"));
+          const dir = btn.getAttribute("data-dir");
+          const targetIdx = dir === "up" ? i - 1 : i + 1;
+          const arr = [...state.sub2Order];
+          [arr[i], arr[targetIdx]] = [arr[targetIdx], arr[i]];
+          state.sub2Order = arr;
+          state.sub2Feedback = null;
+          render();
+        });
+      });
+
+      document.getElementById("btn-check-order").addEventListener("click", () => {
+        const currentIds = state.sub2Order.map(x => x.id).join("");
+        // Urutan benar: c (Applicant greeting) -> a (Interviewer welcome & ask about trouble) -> d (Applicant replies clear directions) -> b (Interviewer asks tell me about yourself)
+        if (currentIds === "cadb") {
+          state.visited.materi[1] = true;
+          state.sub2Feedback = {
+            type: "success",
+            msg: "<strong>Tepat Sekali!</strong> Percakapan dimulai dari salam sopan pelamar (1), sambutan hangat pewawancara (2), respons positif pelamar tentang lokasi (3), hingga transisi ke pertanyaan perkenalan diri (4)."
+          };
+        } else {
+          state.sub2Feedback = {
+            type: "error",
+            msg: "<strong>Urutan Belum Tepat.</strong> Petunjuk: Perhatikan pasangan tanya-jawab. Pertanyaan <em>'Did you have any trouble finding our office?'</em> harus dijawab langsung oleh kalimat yang membahas <em>'directions were very clear'</em> sebelum masuk ke <em>'tell me a little about yourself'</em>."
+          };
+        }
+        render();
+      });
+    }
+
+    /* INTERAKSI SUBMATERI 3: KLASIFIKASI UNGKAPAN FORMAL VS KURANG TEPAT */
+    function renderSub3Interaction(panel) {
+      const statements = [
+        {
+          key: "q1",
+          text: "\"I am confident that my organizational experience makes me a strong fit for this position.\"",
+          correct: "formal",
+          reason: "Kalimat 1 menggunakan kosakata formal ('confident', 'strong fit') yang sopan dan meyakinkan."
+        },
+        {
+          key: "q2",
+          text: "\"Yeah, whatever works for you guys is fine by me.\"",
+          correct: "informal",
+          reason: "Kalimat 2 terlalu kasual ('Yeah', 'whatever', 'you guys') sehingga kurang pantas untuk situasi wawancara kerja resmi."
+        },
+        {
+          key: "q3",
+          text: "\"Could you please clarify the key expectations for the first three months?\"",
+          correct: "formal",
+          reason: "Kalimat 3 menggunakan bentuk tanya sopan ('Could you please clarify...') yang menunjukkan inisiatif profesional."
+        }
+      ];
+
+      let feedbackHtml = "";
+      if (state.sub3Checked) {
+        const allAnswered = statements.every(s => state.sub3Answers[s.key] !== null);
+        if (!allAnswered) {
+          feedbackHtml = `<div class="feedback-box error">Silakan pilih klasifikasi untuk ketiga kalimat di atas terlebih dahulu.</div>`;
+        } else {
+          const allCorrect = statements.every(s => state.sub3Answers[s.key] === s.correct);
+          if (allCorrect) {
+            state.visited.materi[2] = true;
+            feedbackHtml = `<div class="feedback-box success"><strong>Sempurna!</strong> Kamu berhasil membedakan register bahasa formal dan tidak formal. Gunakan ungkapan seperti nomor 1 dan 3 saat mempraktikkan dialog berpasangan.</div>`;
+          } else {
+            const wrongDetails = statements
+              .filter(s => state.sub3Answers[s.key] !== s.correct)
+              .map(s => `&bull; ${s.reason}`)
+              .join("<br>");
+            feedbackHtml = `<div class="feedback-box error"><strong>Masih Ada Kekeliruan:</strong><br>${wrongDetails}</div>`;
+          }
+        }
+      }
+
+      panel.innerHTML = `
+        <div>
+          <span class="panel-tag">Interaksi 3 • Klasifikasi Ragam Bahasa</span>
+          <h3>Uji Kesesuaian Ungkapan Wawancara</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">Tentukan apakah ungkapan berikut <strong>Profesional (Formal)</strong> atau <strong>Kurang Tepat (Terlalu Santai)</strong>:</p>
+          ${statements.map((s, idx) => `
+            <div class="classify-row">
+              <div style="font-size:13.5px; font-weight:600;">${idx + 1}. ${s.text}</div>
+              <div class="classify-btns">
+                <button type="button" class="choice-pill ${state.sub3Answers[s.key] === "formal" ? "active" : ""}" data-q="${s.key}" data-val="formal">Profesional (Formal)</button>
+                <button type="button" class="choice-pill ${state.sub3Answers[s.key] === "informal" ? "active" : ""}" data-q="${s.key}" data-val="informal">Kurang Tepat (Santai)</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        <div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-check-classify">Periksa Klasifikasi</button>
+          ${feedbackHtml}
+        </div>
+      `;
+
+      panel.querySelectorAll(".choice-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const q = btn.getAttribute("data-q");
+          const val = btn.getAttribute("data-val");
+          state.sub3Answers[q] = val;
+          state.sub3Checked = false;
+          render();
+        });
+      });
+
+      document.getElementById("btn-check-classify").addEventListener("click", () => {
+        state.sub3Checked = true;
+        render();
+      });
+    }
+
+    /* INTERAKSI SUBMATERI 4: MENJODOHKAN PERTANYAAN HRD & RESPONS PELAMAR */
+    function renderSub4Interaction(panel) {
+      const pairs = [
+        {
+          key: "m1",
+          question: "1. HRD: \"What is your greatest strength?\"",
+          correct: "resp_strength"
+        },
+        {
+          key: "m2",
+          question: "2. HRD: \"How do you handle tight deadlines?\"",
+          correct: "resp_deadline"
+        },
+        {
+          key: "m3",
+          question: "3. HRD: \"Where do you see yourself in five years?\"",
+          correct: "resp_future"
+        }
+      ];
+
+      const options = [
+        { val: "", label: "-- Pilih Respons Pelamar --" },
+        { val: "resp_deadline", label: "I prioritize tasks using a daily checklist and communicate early with my team." },
+        { val: "resp_future", label: "I aim to grow into a senior specialist role while contributing to company projects." },
+        { val: "resp_strength", label: "My strongest asset is attention to detail and strong analytical problem-solving." }
+      ];
+
+      let feedbackHtml = "";
+      if (state.sub4Checked) {
+        const allChosen = pairs.every(p => state.sub4Matches[p.key] !== "");
+        if (!allChosen) {
+          feedbackHtml = `<div class="feedback-box error">Lengkapi ketiga pasangan respons pelamar sebelum memeriksa jawaban.</div>`;
+        } else {
+          const allMatch = pairs.every(p => state.sub4Matches[p.key] === p.correct);
+          if (allMatch) {
+            state.visited.materi[3] = true;
+            feedbackHtml = `<div class="feedback-box success"><strong>Luar Biasa!</strong> Ketiga pertanyaan wawancara telah dipasangkan dengan respons yang relevan dan koheren. Kamu siap melanjutkan ke Latihan Soal Studi Kasus!</div>`;
+          } else {
+            feedbackHtml = `<div class="feedback-box error"><strong>Pasangan Belum Sesuai.</strong> Perhatikan kata kunci pada setiap pertanyaan: <em>strength</em> (keunggulan diri), <em>tight deadlines</em> (manajemen tugas &amp; jadwal), dan <em>five years</em> (rencana karier jangka panjang).</div>`;
+          }
+        }
+      }
+
+      panel.innerHTML = `
+        <div>
+          <span class="panel-tag">Interaksi 4 • Menjodohkan Pasangan Dialog</span>
+          <h3>Pasangkan Pertanyaan &amp; Jawaban</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">Cocokkan pertanyaan dari pewawancara di kolom kiri dengan jawaban pelamar yang tepat di kolom kanan:</p>
+          <div class="match-grid">
+            ${pairs.map(p => `
+              <div class="match-pair-row">
+                <div style="font-weight:700; color:var(--primary);">${p.question}</div>
+                <div>
+                  <select class="match-select" data-m="${p.key}" aria-label="${p.question}">
+                    ${options.map(opt => `
+                      <option value="${opt.val}" ${state.sub4Matches[p.key] === opt.val ? "selected" : ""}>${opt.label}</option>
+                    `).join("")}
+                  </select>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+        <div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-check-match">Periksa Pasangan</button>
+          ${feedbackHtml}
+        </div>
+      `;
+
+      panel.querySelectorAll(".match-select").forEach(sel => {
+        sel.addEventListener("change", () => {
+          const m = sel.getAttribute("data-m");
+          state.sub4Matches[m] = sel.value;
+          state.sub4Checked = false;
+          render();
+        });
+      });
+
+      document.getElementById("btn-check-match").addEventListener("click", () => {
+        state.sub4Checked = true;
+        render();
+      });
+    }
+
+    /* --- SLIDE 5: LATIHAN SOAL STUDI KASUS --- */
+    function renderLatihan(container) {
+      const qIdx = state.activeQuiz;
+      const q = quizData[qIdx];
+      const chosen = state.quizAnswers[qIdx];
+      const submitted = state.quizSubmitted[qIdx];
+
+      const pillsHtml = quizData.map((item, i) => {
+        let cls = "q-pill";
+        if (i === qIdx) cls += " active";
+        else if (state.quizSubmitted[i]) {
+          cls += state.quizAnswers[i] === item.correctIdx ? " answered-ok" : " answered-err";
+        }
+        return `<button type="button" class="${cls}" data-qidx="${i}">Studi Kasus ${i + 1}</button>`;
+      }).join("");
+
+      const optionsHtml = q.options.map((optText, i) => {
+        let cls = "option-btn";
+        if (submitted) {
+          if (i === q.correctIdx) cls += " correct";
+          else if (i === chosen && chosen !== q.correctIdx) cls += " wrong";
+        } else if (i === chosen) {
+          cls += " selected";
+        }
+        const letter = String.fromCharCode(65 + i);
+        return `
+          <button type="button" class="${cls}" data-opt="${i}">
+            <strong style="color:var(--primary);">${letter}.</strong>
+            <span>${optText}</span>
+          </button>
+        `;
+      }).join("");
+
+      let feedbackArea = "";
+      if (submitted) {
+        const isCorrect = chosen === q.correctIdx;
+        if (isCorrect) {
+          feedbackArea = `
+            <div class="feedback-box success">
+              <strong>Jawaban Tepat!</strong><br>${q.explanation}
+            </div>
+          `;
+        } else {
+          feedbackArea = `
+            <div class="feedback-box error">
+              <strong>Jawaban Belum Tepat.</strong><br>${q.explanation}
+              <div style="margin-top:10px;">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-review-sub">
+                  Tinjau Ulang ${q.relatedName} &rarr;
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      container.innerHTML = `
+        <section class="slide-latihan">
+          <div class="quiz-header-bar">
+            <div class="quiz-pills">${pillsHtml}</div>
+            <span style="font-size:13.5px; color:var(--text-muted); font-weight:700;">Materi Terkait: ${q.relatedName}</span>
+          </div>
+
+          <div class="quiz-body">
+            <div style="display:flex; flex-direction:column; justify-content:space-between; gap:16px;">
+              <div>
+                <div class="case-scenario">${q.scenario}</div>
+                <h3 style="font-size:18px; font-weight:800; margin-top:18px; line-height:1.4;">${q.question}</h3>
+              </div>
+              <div style="font-size:13px; color:var(--text-muted);">
+                Tip: Pertimbangkan kesopanan (politeness), kejelasan informasi, dan kesesuaian konteks wawancara kerja.
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                ${optionsHtml}
+              </div>
+              <div>
+                <button type="button" class="btn btn-primary" id="btn-submit-quiz" ${chosen === null ? "disabled" : ""}>
+                  Periksa Jawaban
+                </button>
+                ${feedbackArea}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      container.querySelectorAll(".q-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeQuiz = Number(btn.getAttribute("data-qidx"));
+          render();
+        });
+      });
+
+      container.querySelectorAll(".option-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.quizAnswers[qIdx] = Number(btn.getAttribute("data-opt"));
+          state.quizSubmitted[qIdx] = false;
+          render();
+        });
+      });
+
+      document.getElementById("btn-submit-quiz").addEventListener("click", () => {
+        if (state.quizAnswers[qIdx] !== null) {
+          state.quizSubmitted[qIdx] = true;
+          state.visited.latihan[qIdx] = true;
+          render();
+        }
+      });
+
+      const reviewBtn = document.getElementById("btn-review-sub");
+      if (reviewBtn) {
+        reviewBtn.addEventListener("click", () => {
+          navigateTo("materi", q.relatedSub);
+        });
+      }
+    }
+
+    /* --- SLIDE 6: REFLEKSI PEMBELAJARAN & REKOMENDASI OTOMATIS --- */
+    function renderRefleksi(container) {
+      const assessRows = submateriData.map((sub, i) => {
+        const val = state.selfAssessment[i];
+        return `
+          <div class="self-assess-row">
+            <span class="self-assess-title">${sub.shortTitle}</span>
+            <div class="assess-toggle-group">
+              <button type="button" class="assess-btn paham ${val === "paham" ? "active" : ""}" data-idx="${i}" data-val="paham">Sudah Paham</button>
+              <button type="button" class="assess-btn ulang ${val === "ulang" ? "active" : ""}" data-idx="${i}" data-val="ulang">Perlu Diulang</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Logika Rekomendasi Otomatis: gabungkan submateri yang ditandai "Perlu Diulang" ATAU yang soal studi kasusnya dijawab salah
+      const needReviewIndices = new Set();
+      state.selfAssessment.forEach((val, idx) => {
+        if (val === "ulang") needReviewIndices.add(idx);
+      });
+      quizData.forEach((q, qIdx) => {
+        if (state.quizSubmitted[qIdx] && state.quizAnswers[qIdx] !== q.correctIdx) {
+          needReviewIndices.add(q.relatedSub);
+        }
+      });
+
+      let rekomHtml = "";
+      if (needReviewIndices.size === 0) {
+        const allRated = state.selfAssessment.every(v => v === "paham");
+        rekomHtml = `
+          <div class="feedback-box success">
+            <strong>${allRated ? "Kesiapan Praktik Sangat Baik!" : "Belum Ada Submateri yang Ditandai Perlu Diulang."}</strong><br>
+            ${allRated
+              ? "Seluruh konsep dialog wawancara kerja telah kamu kuasai. Kamu dan pasanganmu siap mempraktikkan simulasi <em>Job Interview</em> secara langsung di kelas!"
+              : "Silakan pilih status pemahamanmu pada setiap submateri di sebelah kiri untuk melihat rekomendasi belajar."}
+          </div>
+        `;
+      } else {
+        rekomHtml = Array.from(needReviewIndices).sort().map(subIdx => {
+          const sub = submateriData[subIdx];
+          return `
+            <div class="rekom-item">
+              <div>
+                <strong style="font-size:14px; color:#92400e; display:block;">${sub.title}</strong>
+                <span style="font-size:12.5px; color:#78350f;">Disarankan untuk ditinjau ulang sebelum praktik berpasangan.</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-goto-sub="${subIdx}">Buka Materi</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      container.innerHTML = `
+        <section class="slide-refleksi">
+          <div class="refleksi-card">
+            <div>
+              <span class="panel-tag">Evaluasi Diri Murid</span>
+              <h3>Penilaian Pemahaman per Submateri</h3>
+              <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:12px;">Tandai tingkat penguasaanmu setelah mempelajari materi dan mengerjakan latihan studi kasus:</p>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${assessRows}
+              </div>
+            </div>
+
+            <div>
+              <label for="reflection-note" style="display:block; font-size:13.5px; font-weight:700; margin-bottom:6px;">Catatan Singkat / Frasa Kunci yang Akan Dipraktikkan:</label>
+              <textarea id="reflection-note" class="reflection-textarea" placeholder="Contoh: Saya akan menggunakan 'Thank you for the opportunity' saat pembukaan dialog bersama pasangan saya...">${state.reflectionNote}</textarea>
+            </div>
+          </div>
+
+          <div class="refleksi-card">
+            <div>
+              <span class="panel-tag">Umpan Balik Adaptif</span>
+              <h3>Rekomendasi Tindak Lanjut</h3>
+              <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:12px;">Sistem mendeteksi topik yang perlu diperkuat berdasarkan refleksi diri dan hasil studi kasusmu:</p>
+              <div class="rekomendasi-list">
+                ${rekomHtml}
+              </div>
+            </div>
+
+            <div style="background:var(--primary-light); padding:14px 16px; border-radius:10px; font-size:13.5px; color:var(--primary);">
+              <strong>Langkah Berikutnya di Kelas:</strong><br>
+              Bentuk pasangan (Student A sebagai HRD, Student B sebagai Applicant), susun skrip singkat 4 tahap, lalu praktikkan secara bergantian.
+            </div>
+          </div>
+        </section>
+      `;
+
+      container.querySelectorAll(".assess-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-idx"));
+          const val = btn.getAttribute("data-val");
+          state.selfAssessment[idx] = val;
+          render();
+        });
+      });
+
+      document.getElementById("reflection-note").addEventListener("input", (e) => {
+        state.reflectionNote = e.target.value;
+      });
+
+      container.querySelectorAll("[data-goto-sub]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const subIdx = Number(btn.getAttribute("data-goto-sub"));
+          navigateTo("materi", subIdx);
+        });
+      });
+    }
+
+    // Inisialisasi Awal
+    render();
+  </script>
+</body>
+</html>
